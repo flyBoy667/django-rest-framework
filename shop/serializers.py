@@ -5,7 +5,8 @@ from shop.models import Category, Product, Article
 class CategorySerializer(ModelSerializer):
     class Meta:
         model = Category
-        fields = '__all__'
+        # fields = '__all__'
+        exclude = ['description', 'active']
 
 
 class ProductSerializer(ModelSerializer):
@@ -18,4 +19,4 @@ class ProductSerializer(ModelSerializer):
 class ArticleSerializer(ModelSerializer):
     class Meta:
         model = Article
-        fields = '__all__'
+        # fields = '__all__'
