@@ -1,22 +1,24 @@
 from rest_framework.serializers import ModelSerializer
+
 from shop.models import Category, Product, Article
 
 
 class CategorySerializer(ModelSerializer):
+
     class Meta:
         model = Category
-        # fields = '__all__'
-        exclude = ['description', 'active']
+        fields = ['id', 'date_created', 'date_updated', 'name']
 
 
 class ProductSerializer(ModelSerializer):
+
     class Meta:
         model = Product
-        exclude = ['description', 'date_updated']
-        # fields = '__all__'
+        fields = ['id', 'date_created', 'date_updated', 'name', 'category']
 
 
 class ArticleSerializer(ModelSerializer):
+
     class Meta:
         model = Article
-        # fields = '__all__'
+        fields = ['id', 'date_created', 'date_updated', 'name', 'price', 'product']
