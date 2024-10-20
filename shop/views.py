@@ -8,14 +8,18 @@ from shop.serializers import CategoryDetailSerializer, ProductDetailSerializer, 
     CategoryListSerializer
 
 
-class CategoryViewSet(ReadOnlyModelViewSet):
-    serializer_class = CategoryListSerializer
-    detail_serializer_class = CategoryDetailSerializer
+class MultipleSerializerMixin():
+    detail_serializer_class = None
 
     def get_serializer_class(self):
-        if self.action == 'retrieve':
-            return CategoryDetailSerializer
+        if self.action == 'retrieve' and self.detail_serializer_class is not None:
+            return self.detail_serializer_class
         return super().get_serializer_class()
+
+
+class CategoryViewSet(MultipleSerializerMixin, ReadOnlyModelViewSet):
+    serializer_class = CategoryListSerializer
+    detail_serializer_class = CategoryDetailSerializer
 
     @action(detail=True, methods=['post'])
     def disable(self, request, pk):
@@ -38,14 +42,14 @@ class ArticleViewSet(ReadOnlyModelViewSet):
         return queryset
 
 
-class ProductViewSet(ReadOnlyModelViewSet):
+class ProductViewSet(MultipleSerializerMixin, ReadOnlyModelViewSet):
     serializer_class = ProductListSerializer
     detail_serializer_class = ProductDetailSerializer
 
-    def get_serializer_class(self):
-        if self.action == 'retrieve':
-            return self.detail_serializer_class
-        return super().get_serializer_class()
+    @action(detail=True, methods=['post'])
+    def disable(self, request, pk):
+        self.get_object().disable()
+        return Response()
 
     def get_queryset(self):
         category_id = self.request.GET.get('category_id')
