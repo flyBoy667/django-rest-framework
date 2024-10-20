@@ -1,4 +1,5 @@
 from rest_framework.response import Response
+from rest_framework.decorators import action
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from shop.models import Category, Product, Article
@@ -15,6 +16,11 @@ class CategoryViewSet(ReadOnlyModelViewSet):
         if self.action == 'retrieve':
             return CategoryDetailSerializer
         return super().get_serializer_class()
+
+    @action(detail=True, methods=['post'])
+    def disable(self, request, pk):
+        self.get_object().disable()
+        return Response()
 
     def get_queryset(self):
         return Category.objects.filter(active=True)

@@ -1,8 +1,7 @@
-from django.db import models
+from django.db import models, transaction
 
 
 class Category(models.Model):
-
     date_created = models.DateTimeField(auto_now_add=True)
     date_updated = models.DateTimeField(auto_now=True)
 
@@ -10,12 +9,21 @@ class Category(models.Model):
     description = models.TextField(blank=True)
     active = models.BooleanField(default=False)
 
+    # Ce decorateur permet de ne pas sauvegarder les modifications sur les produits si celles de la category echoue
+    # en gros c'est comme un rollback
+    @transaction.atomic
+    def disable(self):
+        if self.active is False:
+            return
+        self.active = False
+        self.products.update(active=False)
+        self.save()
+
     def __str__(self):
-        return self.name 
+        return self.name
 
 
 class Product(models.Model):
-
     date_created = models.DateTimeField(auto_now_add=True)
     date_updated = models.DateTimeField(auto_now=True)
 
@@ -30,7 +38,6 @@ class Product(models.Model):
 
 
 class Article(models.Model):
-
     date_created = models.DateTimeField(auto_now_add=True)
     date_updated = models.DateTimeField(auto_now=True)
 
