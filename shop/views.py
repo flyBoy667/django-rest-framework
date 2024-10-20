@@ -2,7 +2,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from shop.models import Category, Product, Article
-from shop.serializers import CategoryDetailSerializer, ProductSerializer, ArticleSerializer, CategoryListSerializer
+from shop.serializers import CategoryDetailSerializer, ProductDetailSerializer, ProductListSerializer, \
+    ArticleSerializer, \
+    CategoryListSerializer
 
 
 class CategoryViewSet(ReadOnlyModelViewSet):
@@ -31,7 +33,13 @@ class ArticleViewSet(ReadOnlyModelViewSet):
 
 
 class ProductViewSet(ReadOnlyModelViewSet):
-    serializer_class = ProductSerializer
+    serializer_class = ProductListSerializer
+    detail_serializer_class = ProductDetailSerializer
+
+    def get_serializer_class(self):
+        if self.action == 'retrieve':
+            return self.detail_serializer_class
+        return super().get_serializer_class()
 
     def get_queryset(self):
         category_id = self.request.GET.get('category_id')
@@ -58,5 +66,5 @@ class ProductAPIView(APIView):
 
     def get(self, *args, **kwargs):
         products = Product.objects.all()
-        serializer = ProductSerializer(products, many=True)
+        serializer = ProductDetailSerializer(products, many=True)
         return Response(serializer.data)

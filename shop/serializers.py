@@ -9,7 +9,13 @@ class ArticleSerializer(serializers.ModelSerializer):
         fields = ['id', 'date_created', 'date_updated', 'name', 'price', 'product']
 
 
-class ProductSerializer(serializers.ModelSerializer):
+class ProductListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = ['id', 'name', 'category', 'date_created', 'date_updated', 'articles']
+
+
+class ProductDetailSerializer(serializers.ModelSerializer):
     articles = serializers.SerializerMethodField()
 
     class Meta:
@@ -37,5 +43,5 @@ class CategoryDetailSerializer(serializers.ModelSerializer):
 
     def get_products(self, instance):
         queryset = instance.products.filter(active=True)
-        serializer = ProductSerializer(queryset, many=True)
+        serializer = ProductDetailSerializer(queryset, many=True)
         return serializer.data
