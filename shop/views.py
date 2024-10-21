@@ -4,8 +4,8 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from shop.models import Category, Product, Article
 from shop.serializers import CategoryDetailSerializer, ProductDetailSerializer, ProductListSerializer, \
-    ArticleSerializer, \
-    CategoryListSerializer
+    ArticleListSerializer, \
+    CategoryListSerializer, ArticleDetailSerializer
 
 
 class MultipleSerializerMixin:
@@ -15,6 +15,14 @@ class MultipleSerializerMixin:
         if self.action == 'retrieve' and self.detail_serializer_class is not None:
             return self.detail_serializer_class
         return super().get_serializer_class()
+
+
+class AdminArticleViewSet(MultipleSerializerMixin, ModelViewSet):
+    serializer_class = ArticleListSerializer
+    detail_serializer_class = ArticleDetailSerializer
+
+    def get_queryset(self):
+        return Article.objects.all()
 
 
 class AdminCategoryViewSet(MultipleSerializerMixin, ModelViewSet):
@@ -39,7 +47,7 @@ class CategoryViewSet(MultipleSerializerMixin, ReadOnlyModelViewSet):
 
 
 class ArticleViewSet(ReadOnlyModelViewSet):
-    serializer_class = ArticleSerializer
+    serializer_class = ArticleListSerializer
 
     def get_queryset(self):
         queryset = Article.objects.filter(active=True)

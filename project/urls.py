@@ -3,7 +3,8 @@ from rest_framework import routers
 from django.contrib import admin
 from django.urls import path, include
 
-from shop.views import CategoryAPIView, ProductAPIView, CategoryViewSet, ProductViewSet, ArticleViewSet, AdminCategoryViewSet
+from shop.views import CategoryAPIView, ProductAPIView, CategoryViewSet, ProductViewSet, ArticleViewSet, \
+    AdminCategoryViewSet, AdminArticleViewSet
 
 router = routers.SimpleRouter()
 
@@ -11,6 +12,7 @@ router.register('category', CategoryViewSet, 'category')
 router.register('product', ProductViewSet, 'product')
 router.register('article', ArticleViewSet, 'article')
 router.register('admin/category', AdminCategoryViewSet, 'admin-category')
+router.register('admin/article', AdminArticleViewSet, 'admin-article')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
