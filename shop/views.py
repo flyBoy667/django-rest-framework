@@ -1,8 +1,10 @@
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from shop.models import Category, Product, Article
+from shop.permissions import IsAdminAuthenticated
 from shop.serializers import CategoryDetailSerializer, ProductDetailSerializer, ProductListSerializer, \
     ArticleListSerializer, \
     CategoryListSerializer, ArticleDetailSerializer
@@ -28,6 +30,10 @@ class AdminArticleViewSet(MultipleSerializerMixin, ModelViewSet):
 class AdminCategoryViewSet(MultipleSerializerMixin, ModelViewSet):
     detail_serializer_class = CategoryDetailSerializer
     serializer_class = CategoryListSerializer
+    # Nous avons simplement à appliquer la permission sur le viewset
+    # permission_classes = [IsAuthenticated]
+    # Persmission perso:
+    permission_classes = [IsAdminAuthenticated]
 
     def get_queryset(self):
         return Category.objects.all()
