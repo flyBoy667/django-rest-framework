@@ -31,7 +31,17 @@ class ProductDetailSerializer(serializers.ModelSerializer):
 class CategoryListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = ('id', 'name', 'date_created', 'date_updated')
+        fields = ('id', 'name', 'description', 'date_created', 'date_updated')
+
+    def validate_name(self, value):
+        if Category.objects.filter(name=value).exists():
+            raise serializers.ValidationError('Category already exists')
+        return value
+
+    def validate(self, data):
+        if data['name'] not in data['description']:
+            raise serializers.ValidationError('Name must be in description')
+        return data
 
 
 class CategoryDetailSerializer(serializers.ModelSerializer):
@@ -39,7 +49,7 @@ class CategoryDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Category
-        fields = ['id', 'date_created', 'date_updated', 'name', 'products']
+        fields = ['id', 'name', 'description', 'date_created', 'date_updated', 'products']
 
     def get_products(self, instance):
         queryset = instance.products.filter(active=True)
